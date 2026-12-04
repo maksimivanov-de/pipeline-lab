@@ -19,7 +19,7 @@ jobs:
       - run: ruff check app
       - run: pytest app/tests -v
 
-    docker:
+  docker:
     needs: lint-test
     runs-on: ubuntu-latest
     steps:
