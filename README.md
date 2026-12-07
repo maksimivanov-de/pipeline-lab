@@ -1,18 +1,12 @@
-# Лабораторная: сквозной пайплайн — от коммита до деплоя
+# Сквозной CI/CD для Python-приложения
 
-**Что делаем:** связываем всё, что изучили раньше (Git, Docker,
-CI/CD, Artifactory), в одну рабочую цепочку и добавляем к ней
-сканирование уязвимостей:
+Практическая работа по инструментам промышленной разработки в ВШЭ. GitHub Actions проверяет приложение, собирает Docker-образ, сканирует его через Trivy и публикует в GHCR. Smoke-тест скачивает опубликованный образ, запускает его и проверяет здоровье и версию приложения. На локальном стенде JFrog Artifactory и Docker Compose отработаны продвижение образа из staging в release и откат на предыдущую версию.
 
-```
-git push → GitHub Actions: lint → test → build → Trivy → push в GHCR
-                                                        ↓
-                            Artifactory (кэширует GHCR, staging → release)
-                                                        ↓
-                            docker compose pull → up → smoke-проверка
-```
+[Успешный прогон GitHub Actions](https://github.com/maksimivanov-de/pipeline-lab/actions/runs/47712097002) · [Workflow](.github/workflows/ci.yml) · [Отчёт о проверках, выпуске и откате](report/README.md)
 
-Без Kubernetes: деплоим локально через docker compose.
+## Учебные материалы
+
+Пайплайн развёртывается локально через Docker Compose.
 
 ## Как работать
 
@@ -41,7 +35,7 @@ git push → GitHub Actions: lint → test → build → Trivy → push в GHCR
 
 ## Оценка
 
-leson 2:
+lesson 2:
 
 1 и 2 - 2 балла
 
@@ -57,7 +51,7 @@ leson 2:
 
 8 - 9
 
-leson 1 и leson 2 выаолнены полностью - 10
+lesson 1 и lesson 2 выполнены полностью - 10
 
 ## Про Jenkins
 
