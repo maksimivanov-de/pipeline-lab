@@ -38,7 +38,10 @@ git push -u origin main
 прошлой лабы ещё запущен — сначала остановите его там
 (`docker compose down`), иначе порты займет он. Затем:
 
+Для нового стенда сначала сгенерируйте ключ. Если есть данные из прежнего запуска, см. [как заменить ключ](../docs/jcr-master-key.md#стенд-с-существующими-данными).
+
 ```bash
+bash scripts/init-jcr-key.sh
 docker compose up -d
 ```
 
@@ -46,10 +49,7 @@ docker compose up -d
 Контейнера два: сам реестр и его PostgreSQL — JCR хранит данные
 в базе, как и Artifactory из прошлой лабы.
 
-**0.3. Токен для GHCR.** GitHub → Settings → Developer settings →
-Personal access tokens → Tokens (classic) → Generate new token.
-Права: `read:packages`, `write:packages`. Сохраните токен в заметки —
-он понадобится в шаге 5 для Artifactory.
+**0.3. Доступ к GHCR.** Для публичного образа Artifactory может читать реестр анонимно. Для приватного пакета создайте токен GitHub classic с `read:packages` и доступом к пакету. Публикация из GitHub Actions использует `GITHUB_TOKEN`.
 
 **0.4. jfrog CLI** уже настроен с прошлой лабораторной. Проверьте:
 
@@ -286,8 +286,8 @@ Add Repositories → Remote Repository → Docker:
 
 - Repository Key: `docker-ghcr`
 - URL: `https://ghcr.io`
-- User Name: ваш логин GitHub
-- Password / Access Token: токен из шага 0.3
+- Для публичного образа оставьте поля User Name и Password / Access Token пустыми.
+- Для приватного образа укажите логин GitHub и токен из шага 0.3.
 
 **6.2. Virtual-репозиторий.** Add Repositories → Virtual Repository →
 Docker:
@@ -353,7 +353,7 @@ Artifactory → работающий контейнер.
 - `denied: permission_denied` при пуше — нет шага Login to GHCR или
   нет `packages: write` в permissions.
 - `docker pull localhost:8081/...` отвечает 404 — проверьте, что пакет
-  в GHCR публичный, а в remote-репозитории верные логин и токен.
+  доступен в GHCR. Для приватного пакета проверьте логин, токен и доступ к пакету в настройках remote-репозитория.
 - `docker pull` отвечает 503 `must accept the EULA` — примите EULA
   в веб-интерфейсе (мастер первого запуска) и повторите.
 - push/push падает с TLS-ошибкой — добавьте `localhost:8081` в

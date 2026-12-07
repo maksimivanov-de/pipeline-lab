@@ -34,17 +34,16 @@ services:
       JF_SHARED_DATABASE_USERNAME: artifactory
       JF_SHARED_DATABASE_PASSWORD: password
     ports:
-      - "8081:8081"   # Artifactory API и docker-репозитории (path-метод)
-      - "8082:8082"   # веб-интерфейс (router)
+      - "127.0.0.1:8081:8081"   # Artifactory API и docker-репозитории (path-метод)
+      - "127.0.0.1:8082:8082"   # веб-интерфейс (router)
     volumes:
       - artifactory_data:/var/opt/jfrog/artifactory
-      # Ключ кластера: без него JCR падает при первом запуске
-      # (Missing MasterKey). Сгенерирован заранее (openssl rand -hex 32),
-      # только для лабораторного стенда!
-      # join.key НЕ монтируем: access-сервис генерирует и перезаписывает
-      # его сам; примонтированный файл он перезаписать не сможет
-      # (AccessDeniedException).
-      - ./jcr-keys/master.key:/opt/jfrog/artifactory/var/etc/security/master.key
+      # Локальный ключ готовит scripts/init-jcr-key.sh перед первым запуском.
+      - type: bind
+        source: ./.jcr-secrets/master.key
+        target: /opt/jfrog/artifactory/var/etc/security/master.key
+        bind:
+          create_host_path: false
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8082/router/api/v1/system/health"]
